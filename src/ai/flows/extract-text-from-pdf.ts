@@ -14,7 +14,7 @@ const ExtractTextFromPdfInputSchema = z.object({
   pdfDataUri: z
     .string()
     .describe(
-      "A PDF file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'."
+      "A PDF file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:application/pdf;base64,<encoded_data>'"
     ),
 });
 export type ExtractTextFromPdfInput = z.infer<
@@ -42,7 +42,7 @@ const extractTextFromPdfFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await ai.generate({
-      model: 'googleai/gemini-1.5-flash',
+      model: 'googleai/gemini-pro',
       prompt: [
         { text: 'Extract all the text from this PDF document.' },
         { media: { url: input.pdfDataUri } },
