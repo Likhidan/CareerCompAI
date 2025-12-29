@@ -48,6 +48,6 @@ const extractTextFromPdfFlow = ai.defineFlow(
       ],
     });
 
-    return { text: output!.text! };
+    return { text: output?.text ?? '' };
   }
 );
