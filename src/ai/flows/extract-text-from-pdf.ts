@@ -42,6 +42,7 @@ const extractTextFromPdfFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await ai.generate({
+      model: 'googleai/gemini-1.5-flash',
       prompt: [
         { text: 'Extract all the text from this PDF document.' },
         { media: { url: input.pdfDataUri } },
