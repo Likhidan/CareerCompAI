@@ -2,14 +2,15 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { analyzeResumeAndSuggestCareer, type AnalyzeResumeAndSuggestCareerOutput } from '@/ai/flows/analyze-resume-and-suggest-career';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Wand2, Star, BrainCircuit, Rocket } from 'lucide-react';
+import { Loader2, Wand2, Star, BrainCircuit, Rocket, Upload } from 'lucide-react';
 import { CircularProgress } from '@/components/ui/circular-progress';
+import { extractTextFromPdf } from '@/ai/flows/extract-text-from-pdf';
 
 type SkillStrength = {
   skill: string;
@@ -17,18 +18,32 @@ type SkillStrength = {
 };
 
 export default function ResumeAnalyzerPage() {
-  const [resumeText, setResumeText] = useState('');
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeResumeAndSuggestCareerOutput | null>(null);
   const [skillStrengths, setSkillStrengths] = useState<SkillStrength[]>([]);
   const { toast } = useToast();
 
-  const handleAnalyze = async () => {
-    if (!resumeText.trim()) {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type === 'application/pdf') {
+      setResumeFile(file);
+    } else {
+      setResumeFile(null);
       toast({
         variant: 'destructive',
-        title: 'Resume is empty',
-        description: 'Please paste your resume text before analyzing.',
+        title: 'Invalid File Type',
+        description: 'Please upload a PDF file.',
+      });
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!resumeFile) {
+      toast({
+        variant: 'destructive',
+        title: 'No Resume Uploaded',
+        description: 'Please upload your resume as a PDF before analyzing.',
       });
       return;
     }
@@ -37,28 +52,63 @@ export default function ResumeAnalyzerPage() {
     setAnalysisResult(null);
 
     try {
-      const result = await analyzeResumeAndSuggestCareer({ resumeText });
-      setAnalysisResult(result);
+      // 1. Convert PDF to data URI
+      const reader = new FileReader();
+      reader.readAsDataURL(resumeFile);
+      reader.onload = async () => {
+        const pdfDataUri = reader.result as string;
 
-      // Simulate skill strength for visualization
-      const strengths = result.detectedSkills.map(skill => ({
-        skill,
-        strength: Math.floor(Math.random() * (95 - 60 + 1)) + 60,
-      }));
-      setSkillStrengths(strengths);
+        try {
+            // 2. Extract text from PDF
+            const { text: resumeText } = await extractTextFromPdf({ pdfDataUri });
 
-      toast({
-        title: 'Analysis Complete',
-        description: 'Your resume has been successfully analyzed.',
-      });
+            if (!resumeText.trim()) {
+                throw new Error("Could not extract text from PDF.");
+            }
+
+            // 3. Analyze extracted text
+            const result = await analyzeResumeAndSuggestCareer({ resumeText });
+            setAnalysisResult(result);
+
+            // Simulate skill strength for visualization
+            const strengths = result.detectedSkills.map(skill => ({
+            skill,
+            strength: Math.floor(Math.random() * (95 - 60 + 1)) + 60,
+            }));
+            setSkillStrengths(strengths);
+
+            toast({
+            title: 'Analysis Complete',
+            description: 'Your resume has been successfully analyzed.',
+            });
+        } catch (error) {
+            console.error('Analysis failed:', error);
+            toast({
+                variant: 'destructive',
+                title: 'Analysis Failed',
+                description: (error as Error).message || 'An unexpected error occurred. Please try again.',
+            });
+        } finally {
+            setIsLoading(false);
+        }
+      };
+      reader.onerror = (error) => {
+        console.error('File reading failed:', error);
+        toast({
+            variant: 'destructive',
+            title: 'File Read Error',
+            description: 'Could not read the uploaded file. Please try again.',
+        });
+        setIsLoading(false);
+      }
+
     } catch (error) {
-      console.error('Analysis failed:', error);
+      console.error('Analysis setup failed:', error);
       toast({
         variant: 'destructive',
         title: 'Analysis Failed',
-        description: 'An unexpected error occurred. Please try again.',
+        description: 'An unexpected error occurred during setup. Please try again.',
       });
-    } finally {
       setIsLoading(false);
     }
   };
@@ -73,27 +123,37 @@ export default function ResumeAnalyzerPage() {
               Resume Analyzer
             </CardTitle>
             <CardDescription>
-              Paste your resume below to get an AI-powered analysis of your skills, career suggestions, and a job match score.
+              Upload your resume as a PDF to get an AI-powered analysis of your skills, career suggestions, and a job match score.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <Textarea
-              placeholder="Paste your full resume text here..."
-              className="min-h-[250px] text-base"
-              value={resumeText}
-              onChange={(e) => setResumeText(e.target.value)}
-              disabled={isLoading}
-            />
-            <Button onClick={handleAnalyze} disabled={isLoading} className="w-full sm:w-auto">
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Analyzing...
-                </>
-              ) : (
-                'Analyze My Resume'
-              )}
-            </Button>
+            <div className="flex flex-col gap-4 sm:flex-row">
+                <div className="w-full">
+                    <label htmlFor="resume-upload" className="sr-only">Upload Resume</label>
+                    <Input
+                        id="resume-upload"
+                        type="file"
+                        accept="application/pdf"
+                        onChange={handleFileChange}
+                        disabled={isLoading}
+                        className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                    />
+                     {resumeFile && <p className="text-sm text-muted-foreground mt-2">Selected: {resumeFile.name}</p>}
+                </div>
+                <Button onClick={handleAnalyze} disabled={isLoading} className="w-full sm:w-auto flex-shrink-0">
+                {isLoading ? (
+                    <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Analyzing...
+                    </>
+                ) : (
+                    <>
+                    <Upload className="mr-2 h-4 w-4" />
+                    Analyze My Resume
+                    </>
+                )}
+                </Button>
+            </div>
           </CardContent>
         </Card>
 
@@ -101,7 +161,7 @@ export default function ResumeAnalyzerPage() {
           <div className="text-center py-12">
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary mb-4" />
             <p className="text-lg font-semibold">Our AI is working its magic...</p>
-            <p className="text-muted-foreground">Please wait a moment.</p>
+            <p className="text-muted-foreground">This may take a moment, especially for large PDFs.</p>
           </div>
         )}
 
