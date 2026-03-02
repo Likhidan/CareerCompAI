@@ -1,21 +1,34 @@
-# CareerCompass AI - Project Summary
+# CareerCompass AI - Total Project Overview
 
-## Overview
-CareerCompass AI is a sophisticated web application designed to empower students and job seekers with personalized career guidance. Leveraging cutting-edge AI through Genkit and Gemini models, the platform transforms a simple resume text into a comprehensive professional profile. Users can paste their resumes into the analyzer to receive an immediate quality score, a breakdown of detected technical and soft skills, and actionable improvement suggestions.
+## 1. Project Vision
+CareerCompass AI is an intelligent career co-pilot designed to bridge the gap between academic learning and professional success. It empowers students and job seekers by transforming static resumes into dynamic career roadmaps using state-of-the-art Generative AI.
 
-Beyond analysis, CareerCompass AI provides tailored career path recommendations. By mapping a user's unique skill set against industry requirements, it suggests roles like Data Analyst, Backend Developer, or Machine Learning Engineer, accompanied by relevance scores and required skill gaps. The platform also features a curated job board where users can filter openings by their recommended roles and preferred locations (Bangalore, Chennai, or Remote). With a modern UI built on Next.js 15, Shadcn UI, and Tailwind CSS, the application offers a seamless dashboard experience, complete with GitHub integration simulations and progress visualizations. It represents a "co-pilot" for professional growth, bridging the gap between current skills and future career success.
+## 2. Key Features
+- **AI Resume Analyzer**: Users paste their resume text to receive an instant "Resume Score," detected skills list, and actionable improvement tips powered by Gemini 2.5 Flash.
+- **Personalized Career Pathing**: The system maps detected skills against industry roles (e.g., Data Analyst, Backend Developer) to provide relevance scores and tailored recommendations.
+- **Curated Job Board**: A synchronized job listing service that allows users to filter openings based on their AI-recommended career tracks and preferred locations.
+- **Interactive Professional Dashboard**: A central hub featuring progress visualizations, skill strength charts (using Recharts), and quick-access career tools.
+- **GitHub Integration Simulation**: A feature that demonstrates how connecting technical activity can enhance a professional profile and skill verification.
 
-## Technical Architecture
+## 3. Technical Architecture
 
-### Frontend
-- **Framework**: Next.js 15 (App Router) for high performance and SEO.
-- **Library**: React 19 for building interactive UI components.
-- **Styling**: Tailwind CSS for utility-first styling and Shadcn UI for accessible, professional components.
-- **Icons**: Lucide React for a consistent icon set.
-- **Data Visualization**: Recharts for interactive career metrics and skill charts.
+### Frontend (The User Experience)
+- **Framework**: **Next.js 15 (App Router)** for optimized performance and modern routing.
+- **UI Library**: **React 19** utilizing functional components and hooks for a responsive state.
+- **Styling**: **Tailwind CSS** for rapid, utility-first styling and **Shadcn UI** for high-quality, accessible components.
+- **Data Visualization**: **Recharts** for interactive skill distribution and career relevance charts.
+- **Icons**: **Lucide React** for a clean, consistent visual language.
 
-### Backend & AI
-- **AI Framework**: Genkit for orchestrating AI flows and model interactions.
-- **LLM Models**: Google AI (Gemini 2.5 Flash) for resume parsing, skill extraction, and career reasoning.
-- **Database & Auth**: Firebase for secure user authentication and scalable data storage (Firestore).
-- **Server Logic**: Next.js Server Actions for secure, server-side processing without traditional API endpoints.
+### Backend & AI (The Intelligence)
+- **AI Orchestration**: **Genkit** (Firebase's AI framework) to define robust flows for resume parsing and career reasoning.
+- **Large Language Model**: **Google AI (Gemini 2.5 Flash)** for high-speed, accurate natural language processing and skill extraction.
+- **Database & Authentication**: **Firebase** (Firestore and Firebase Auth) for secure user data management and persistent profile storage.
+- **Server Logic**: **Next.js Server Actions** to handle secure AI processing and database mutations without exposing internal API endpoints.
+
+## 4. Design Philosophy
+The application follows a "Modern Professional" aesthetic, using a soft purple and blue color palette (defined in HSL variables) to evoke trust and innovation. It prioritizes accessibility (ARIA-compliant components) and responsiveness across all devices.
+
+## 5. Future Roadmap
+- Integration with live LinkedIn/GitHub APIs for real-time profile syncing.
+- AI-generated cover letters tailored to specific job openings.
+- Mock interview simulator using Text-to-Speech (TTS) capabilities.
